@@ -1,0 +1,9 @@
+# GameMaker caches and temp files
+*.cache
+*.tmp
+config/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
