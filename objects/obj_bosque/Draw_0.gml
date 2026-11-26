@@ -19,11 +19,21 @@ for(var i=0;i<array_length(enemies);i++){
  var espr=enemy_spr;
  if(e.attack>0) espr=enemy_attack_spr;
  else if(enemy_behavior=="chase" && point_distance(px,py-20,e.ex,e.ey)>=220) espr=enemy_idle_spr;
- draw_sprite_ext(espr,floor(ticks/8),e.ex,e.ey,e.dir*enemy_scale,enemy_scale,0,c_white,1);
+ var _eframe = (e.attack>0) ? clamp(floor((25-e.attack)/2),0,sprite_get_number(espr)-1) : floor(ticks/8);
+ draw_sprite_ext(espr,_eframe,e.ex,e.ey,e.dir*enemy_scale,enemy_scale,0,c_white,1);
 }
+// Particulas
+for(var p=0;p<array_length(particles);p++){
+ var pt=particles[p];
+ draw_set_alpha(pt.life/pt.maxlife);
+ draw_set_color(pt.col);
+ draw_circle(pt.x,pt.y,pt.size,false);
+}
+draw_set_alpha(1);
+draw_set_color(c_white);
 if(gameover || death_timer>0){
  draw_sprite_ext(spr_hero_dead,floor(ticks/6),px,py,facing*1.5,1.5,0,c_white,1);
-} else if(invul<=0 || (ticks div 5) mod 2==0){
+} else {
  // Los sprites base miran a la derecha; facing invierte solo al ir a la izquierda.
  var s=attack>0?spr_hero_attack:(abs(vx)>.1?spr_hero_run:spr_hero_idle);
  draw_sprite_ext(s,attack>0?min(3,floor((22-attack)/6)):floor(ticks/7),px,py,facing*1.5,1.5,0,c_white,1);
@@ -33,3 +43,21 @@ if(attack>8){
  draw_circle(px+facing*27,py-24,24,true);draw_set_alpha(1);draw_set_color(c_white);
 }
 // Cofre deshabilitado por ahora
+// Icono E sobre gatos cercanos
+with(obj_cat){ if(point_distance(other.px,other.py-20,x,y)<60){ draw_set_halign(fa_center); draw_set_color(make_color_rgb(225,223,172)); draw_text(x,y-24,"E"); draw_set_halign(fa_left); } }
+with(obj_cat2){ if(point_distance(other.px,other.py-20,x,y)<60){ draw_set_halign(fa_center); draw_set_color(make_color_rgb(225,223,172)); draw_text(x,y-24,"E"); draw_set_halign(fa_left); } }
+if(player_dialogue_timer>0 && player_dialogue!=""){
+ draw_set_halign(fa_center); draw_set_color(c_white);
+ draw_text(px,py-70,player_dialogue);
+ draw_set_halign(fa_left);
+}
+if(chat_display_timer>0 && chat_display!=""){
+ draw_set_halign(fa_center); draw_set_color(c_white);
+ draw_text(px,py-90,chat_display);
+ draw_set_halign(fa_left);
+}
+if(cat_say_timer>0 && cat_say!=""){
+ draw_set_halign(fa_center); draw_set_color(c_white);
+ draw_text(cat_say_x, cat_say_y-60, cat_say);
+ draw_set_halign(fa_left);
+}

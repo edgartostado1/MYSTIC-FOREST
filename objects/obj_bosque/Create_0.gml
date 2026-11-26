@@ -1,6 +1,6 @@
 // RUINAS DEL SOL — estado y mapa
 window_set_caption("Mystic Forest");
-window_set_size(1152,648);
+window_set_fullscreen(true);
 display_set_gui_size(960,540);
 gpu_set_texfilter(false);
 game_set_speed(60,gamespeed_fps);
@@ -10,26 +10,49 @@ music_started = false;
 if(variable_global_exists("music_id")) music_id = global.music_id;
 cam = view_camera[0];
 px=90; py=448; vx=0; vy=0; facing=1; grounded=true;
-life=5; invul=0; attack=0; ticks=0; collected=0; has_key=false;
+life=5; invul=0; attack=0; ticks=0; collected=0; has_key=false; swing_hit=false;
+if(!variable_global_exists("life")) global.life=5;
+life=global.life;
 if(!variable_global_exists("collected")) global.collected=0;
 collected=global.collected;
-won=false; started=false; paused=false; checkpoint=false; spawn_x=90; gameover=false; death_timer=0; menu_index=0; menu_notice=""; menu_notice_timer=0; fade_alpha=1; fading="in";
+won=false; started=false; paused=false; checkpoint=false; spawn_x=90; gameover=false; death_timer=0; menu_index=0; menu_notice=""; menu_notice_timer=0; pause_index=0; show_controls=false; show_volume=false; show_achievements=false; music_volume=1; fade_alpha=1; fading="in";
+if(!variable_global_exists("game_loaded")){ global.game_loaded=false; }
+loading = !global.game_loaded;
+if(loading){ loading_timer=180; global.game_loaded=true; } else { loading_timer=0; }
+intro_active=false; intro_timer=0; intro_index=0; intro_elapsed=0; sound_start_timer=0;
+dialogue_active=false; dialogue_index=0; dialogue_lines=[]; dialogue_npc_x=0; dialogue_npc_y=0;
+player_dialogue=""; player_dialogue_timer=0;
+cat_say=""; cat_say_timer=0; cat_say_x=0; cat_say_y=0;
+chat_input_active=false; chat_text=""; chat_display=""; chat_display_timer=0; last_typed=""; backspace_cd=0;
+intro_lines=["En un bosque olvidado por el tiempo...","El valle oculta un secreto ancestral.","Tu mision: cruzar el bosque y llegar al final."];
 if(room != rm_bosque) started=true;
+// Nombre del nivel
+if(room==rm_bosque) level_name="VALLE ESMERALDA"; else level_name="TORRE OLVIDADA";
 if(variable_global_exists("skip_menu") && global.skip_menu){ started=true; global.skip_menu=false; }
 if(!variable_global_exists("dead_list")) global.dead_list = [];
+if(!variable_global_exists("collected_coins")) global.collected_coins = [];
 if(!variable_global_exists("spawn_side")) global.spawn_side = "";
 if(!variable_global_exists("checkpoints")) global.checkpoints = ds_map_create();
+if(!variable_global_exists("achievements")) global.achievements = [];
+if(!variable_global_exists("enemies_defeated")) global.enemies_defeated = 0;
+if(!variable_global_exists("deaths")) global.deaths = 0;
+if(!variable_global_exists("no_damage")) global.no_damage = true;
+achievement_popup = ""; achievement_popup_timer = 0;
+unlock_ach = function(_id, _name){
+ if(!array_contains(global.achievements, _id)){ array_push(global.achievements, _id); achievement_popup = "Logro: " + _name; achievement_popup_timer = 180; }
+};
 // Sprites de enemigo por room (cambia los nombres si creas sprites nuevos)
-if(room==rm_bosque){ enemy_spr=spr_slime; enemy_attack_spr=spr_enemy_attack; enemy_dead_spr=spr_dead_enemy; enemy_scale=1.5; enemy_idle_spr=spr_slime; enemy_behavior="patrol"; }
-else { enemy_spr=spr_enemy2; enemy_attack_spr=spr_attack2; enemy_dead_spr=spr_deade2; enemy_scale=1.0; enemy_idle_spr=spr_idle2; enemy_behavior="chase"; }
+if(room==rm_bosque){ enemy_spr=spr_slime; enemy_attack_spr=spr_enemy_attack; enemy_dead_spr=spr_dead_enemy; enemy_scale=1.5; enemy_idle_spr=spr_slime; enemy_behavior="patrol"; particle_col=make_color_rgb(180,200,160); }
+else { enemy_spr=spr_enemy2; enemy_attack_spr=spr_attack2; enemy_dead_spr=spr_deade2; enemy_scale=1.0; enemy_idle_spr=spr_idle2; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
 coyote=0; jump_buffer=0;
 // El room es la fuente de posiciones y dimensiones. Se lee en Room Start.
-platforms=[]; coins=[]; enemies=[]; traps=[];
+platforms=[]; coins=[]; enemies=[]; traps=[]; particles=[]; npcs=[];
 key_x=0;key_y=0;chest_x=0;chest_y=0;flag_x=0;flag_y=0;
 spawn_y=448;initial_x=90;initial_y=448;
 has_key_marker=false;has_chest_marker=false;has_flag_marker=false;has_door_marker=false;door_x=0;door_y=0;
 hurt = function() {
  if(invul>0 || won || gameover) return;
- life-=1; invul=90; vy=-5;
- if(life<=0){ life=0; death_timer=120; vx=0; vy=0; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gameover")!=-1) audio_play_sound(sound_gameover,1,false); }
+ life-=1; invul=90; vy=-5; global.life=life; global.no_damage=false;
+ if(asset_get_index("sound_hurt")!=-1){ var _h=audio_play_sound(sound_hurt,1,false); audio_sound_gain(_h,2,0); }
+ if(life<=0){ life=0; global.life=0; death_timer=120; vx=0; vy=0; global.deaths+=1; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gameover")!=-1) audio_play_sound(sound_gameover,1,false); }
 };

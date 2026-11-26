@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"sound_coin",
   "parent":{
-    "name":"Ruinas_del_Sol",
-    "path":"Ruinas_del_Sol.yyp",
+    "name":"sonidos",
+    "path":"folders/sonidos.yy",
   },
   "preload":false,
   "resourceType":"GMSound",
