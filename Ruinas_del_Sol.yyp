@@ -59,6 +59,7 @@
     {"id":{"name":"spr_attack2","path":"sprites/spr_attack2/spr_attack2.yy",},},
     {"id":{"name":"spr_barril","path":"sprites/spr_barril/spr_barril.yy",},},
     {"id":{"name":"spr_caja","path":"sprites/spr_caja/spr_caja.yy",},},
+    {"id":{"name":"spr_cargando","path":"sprites/spr_cargando/spr_cargando.yy",},},
     {"id":{"name":"spr_cat","path":"sprites/spr_cat/spr_cat.yy",},},
     {"id":{"name":"spr_cat2","path":"sprites/spr_cat2/spr_cat2.yy",},},
     {"id":{"name":"spr_chest","path":"sprites/spr_chest/spr_chest.yy",},},

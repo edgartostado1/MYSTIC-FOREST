@@ -1,15 +1,19 @@
 if(loading){
- draw_set_color(c_black); draw_rectangle(0,0,960,540,false);
- if(asset_get_index("spr_loading")!=-1){
-  var _lw=sprite_get_width(spr_loading), _lh=sprite_get_height(spr_loading);
-  draw_sprite_ext(spr_loading,0,480-_lw/2,270-_lh/2,1,1,0,c_white,1);
+ if(asset_get_index("spr_cargando")!=-1){
+  var _lw=sprite_get_width(spr_cargando), _lh=sprite_get_height(spr_cargando);
+  draw_sprite_ext(spr_cargando,0,0,0,960/_lw,540/_lh,0,c_white,1);
  } else {
-  draw_set_halign(fa_center); draw_set_color(c_white);
-  draw_text_transformed(480,240,"CARGANDO...",1.6,1.6,0);
-  draw_set_color(make_color_rgb(122,165,128)); draw_rectangle(300,300,660,320,false);
-  draw_set_color(make_color_rgb(231,201,117)); draw_rectangle(300,300,300+360*(1-loading_timer/180),320,false);
-  draw_set_halign(fa_left);
+  draw_set_color(c_black); draw_rectangle(0,0,960,540,false);
  }
+ // Personaje animado
+ if(asset_get_index("spr_hero_run")!=-1){
+  draw_sprite_ext(spr_hero_run,floor(ticks/7),480,420,2,2,0,c_white,1);
+ }
+ draw_set_halign(fa_center); draw_set_color(c_white);
+ draw_text_transformed(480,240,"CARGANDO...",1.6,1.6,0);
+ draw_set_color(make_color_rgb(122,165,128)); draw_rectangle(300,300,660,320,false);
+ draw_set_color(make_color_rgb(231,201,117)); draw_rectangle(300,300,300+360*(1-loading_timer/180),320,false);
+ draw_set_halign(fa_left);
  draw_set_color(c_white); draw_set_alpha(1);
  exit;
 }

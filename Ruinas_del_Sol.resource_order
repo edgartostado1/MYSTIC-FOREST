@@ -36,6 +36,7 @@
     {"name":"spr_attack2","order":5,"path":"sprites/spr_attack2/spr_attack2.yy",},
     {"name":"spr_barril","order":7,"path":"sprites/spr_barril/spr_barril.yy",},
     {"name":"spr_caja","order":5,"path":"sprites/spr_caja/spr_caja.yy",},
+    {"name":"spr_cargando","order":15,"path":"sprites/spr_cargando/spr_cargando.yy",},
     {"name":"spr_cat","order":13,"path":"sprites/spr_cat/spr_cat.yy",},
     {"name":"spr_cat2","order":14,"path":"sprites/spr_cat2/spr_cat2.yy",},
     {"name":"spr_cielo_derecha","order":11,"path":"sprites/spr_cielo_derecha/spr_cielo_derecha.yy",},
