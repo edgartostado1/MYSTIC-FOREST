@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":73.63918,
+  "duration":149.07211,
   "exportDir":"",
   "name":"sound_fondo",
   "parent":{
@@ -22,5 +22,5 @@
   "resourceVersion":"2.0",
   "sampleRate":44100,
   "soundFile":"sound_fondo.mp3",
-  "volume":0.93,
+  "volume":1.0,
 }

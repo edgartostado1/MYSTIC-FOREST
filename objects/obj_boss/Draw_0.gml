@@ -1,0 +1,1 @@
+// Dibujado manejado por obj_bosque
