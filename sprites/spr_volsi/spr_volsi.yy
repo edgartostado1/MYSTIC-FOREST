@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"Arte",
-    "path":"folders/Arte.yy",
+    "name":"buttons",
+    "path":"folders/Arte/buttons.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

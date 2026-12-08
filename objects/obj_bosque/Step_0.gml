@@ -80,7 +80,34 @@ if(paused){
  if(show_volume){
   if(keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A"))){ music_volume=max(0,music_volume-0.1); audio_master_gain(music_volume); if(music_id!=-1) audio_sound_gain(music_id,music_volume,0); }
   if(keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"))){ music_volume=min(1,music_volume+0.1); audio_master_gain(music_volume); if(music_id!=-1) audio_sound_gain(music_id,music_volume,0); }
-  if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || mouse_check_button_pressed(mb_left)){ show_volume=false; }
+  // Arrastre táctil para ajustar volumen (desliza izquierda = baja, derecha = sube)
+  for(var _ti=0; _ti<5; _ti++){
+   if(device_mouse_check_button(_ti, mb_left)){
+    var _tx = device_mouse_x_to_gui(_ti);
+    var _ty = device_mouse_y_to_gui(_ti);
+    // Barra de música (y: 270-320)
+    if(_tx>=280 && _tx<=680 && _ty>=270 && _ty<=320){
+     music_volume = clamp((_tx-280)/400, 0, 1);
+     global.music_volume = music_volume;
+     audio_master_gain(music_volume);
+     if(music_id!=-1) audio_sound_gain(music_id, music_volume, 0);
+    }
+    // Barra de SFX (y: 305-335)
+    if(_tx>=280 && _tx<=680 && _ty>=305 && _ty<=335){
+     sfx_volume = clamp((_tx-280)/400, 0, 1);
+     global.sfx_volume = sfx_volume;
+    }
+   }
+  }
+  var _vol_close = true;
+  for(var _ti=0; _ti<5; _ti++){
+   if(device_mouse_check_button_pressed(_ti, mb_left)){
+    var _tx2 = device_mouse_x_to_gui(_ti);
+    var _ty2 = device_mouse_y_to_gui(_ti);
+    if((_tx2>=280 && _tx2<=680 && _ty2>=270 && _ty2<=320) || (_tx2>=280 && _tx2<=680 && _ty2>=305 && _ty2<=335)){ _vol_close=false; }
+   }
+  }
+  if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (_vol_close && mouse_check_button_pressed(mb_left))){ show_volume=false; vol_drag_target=-1; }
   exit;
  }
  // Menu de pausa (4 opciones)

@@ -15,7 +15,7 @@ if(!variable_global_exists("life")) global.life=5;
 life=global.life;
 if(!variable_global_exists("collected")) global.collected=0;
 collected=global.collected;
-won=false; started=false; paused=false; checkpoint=false; spawn_x=90; gameover=false; death_timer=0; menu_index=0; menu_notice=""; menu_notice_timer=0; pause_index=0; show_controls=false; show_volume=false; show_achievements=false; music_volume=1; fade_alpha=1; fading="in";
+won=false; started=false; paused=false; checkpoint=false; spawn_x=90; gameover=false; death_timer=0; menu_index=0; menu_notice=""; menu_notice_timer=0; pause_index=0; show_controls=false; show_volume=false; show_achievements=false; music_volume=1; sfx_volume=1; vol_drag_target=-1; fade_alpha=1; fading="in";
 if(!variable_global_exists("game_loaded")){ global.game_loaded=false; }
 loading = false;
 loading_timer = 0;
@@ -44,7 +44,8 @@ unlock_ach = function(_id, _name){
 };
 // Sprites de enemigo por room (cambia los nombres si creas sprites nuevos)
 if(room==rm_bosque){ enemy_spr=spr_slime; enemy_attack_spr=spr_enemy_attack; enemy_dead_spr=spr_dead_enemy; enemy_scale=1.5; enemy_idle_spr=spr_slime; enemy_behavior="patrol"; particle_col=make_color_rgb(180,200,160); }
-else { enemy_spr=spr_enemy2; enemy_attack_spr=spr_attack2; enemy_dead_spr=spr_deade2; enemy_scale=1.0; enemy_idle_spr=spr_idle2; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
+else if(room==rm_bosque_1){ enemy_spr=spr_enemy2; enemy_attack_spr=spr_attack2; enemy_dead_spr=spr_deade2; enemy_scale=1.0; enemy_idle_spr=spr_idle2; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
+else if(room==rm_bosque_2){ enemy_spr=spr_idle4; enemy_attack_spr=spr_attack4; enemy_dead_spr=spr_dead4; enemy_scale=1.0; enemy_idle_spr=spr_idle4; enemy_run_spr=spr_run4; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
 // Fondo de room 3 (bosque 2 / cuesta del crepúsculo)
 if(room==rm_bosque_2){
     if(asset_get_index("spr_cielo_room3")!=-1){

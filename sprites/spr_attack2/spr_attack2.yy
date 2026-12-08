@@ -37,8 +37,8 @@
   "nineSlice":null,
   "origin":7,
   "parent":{
-    "name":"Arte",
-    "path":"folders/Arte.yy",
+    "name":"room2",
+    "path":"folders/Arte/room2.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

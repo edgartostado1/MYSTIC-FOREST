@@ -10,7 +10,7 @@ with(obj_enemigo){
   var p=other.platforms[j];
   if(abs(y-p[1])<4 && x>=p[0] && x<=p[0]+p[2]){lo=max(lo,p[0]+12);hi=min(hi,p[0]+p[2]-12);break;}
  }
- array_push(other.enemies,{ex:x,ey:y,left:lo,right:hi,dir:1,alive:true,attack:0,hp:3,dying:0,sx:x,sy:y,attack_cd:0});
+ array_push(other.enemies,{ex:x,ey:y,left:lo,right:hi,dir:1,alive:true,attack:0,hp:3,dying:0,sx:x,sy:y,attack_cd:0,ox:x,oy:y});
  // Si este enemigo ya fue derrotado antes, marcarlo como muerto
  var _k = room_get_name(room) + "_" + string(x) + "_" + string(y);
  var _was_dead = false;
