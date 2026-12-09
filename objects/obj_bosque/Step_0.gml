@@ -40,6 +40,36 @@ if(intro_active){
 }
 if(show_achievements){
  if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || mouse_check_button_pressed(mb_left)){ show_achievements=false; }
+ // Scroll con teclado
+ if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))){ ach_scroll_target -= 100; }
+ if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))){ ach_scroll_target += 100; }
+ // Scroll con rueda del mouse
+ if(mouse_wheel_up){ ach_scroll_target -= 40; }
+ if(mouse_wheel_down){ ach_scroll_target += 40; }
+ // Scroll táctil (deslizar con el dedo en celular)
+ for(var _ti=0;_ti<5;_ti++){
+  if(device_mouse_check_button_pressed(_ti,mb_left)){
+   var _tx=device_mouse_x_to_gui(_ti), _ty=device_mouse_y_to_gui(_ti);
+   if(_tx>=100 && _tx<=860 && _ty>=140 && _ty<=520){
+    ach_touch_active=true;
+    ach_touch_start_y=_ty;
+    ach_touch_start_scroll=ach_scroll_y;
+   }
+  }
+  if(device_mouse_check_button(_ti,mb_left) && ach_touch_active){
+   var _ty=device_mouse_y_to_gui(_ti);
+   var _diff=_ty-ach_touch_start_y;
+   ach_scroll_target=ach_touch_start_scroll+_diff;
+  }
+  if(device_mouse_check_button_released(_ti,mb_left)){
+   ach_touch_active=false;
+  }
+ }
+ // Limitar scroll máximo
+ var _max_scroll = 400;
+ ach_scroll_target = clamp(ach_scroll_target, -_max_scroll, 0);
+ // Suavizar scroll
+ ach_scroll_y = lerp(ach_scroll_y, ach_scroll_target, 0.15);
  exit;
 }
 if(!started && !gameover && !won && !intro_active){
@@ -53,14 +83,14 @@ if(!started && !gameover && !won && !intro_active){
    menu_index=b;
    if(mouse_check_button_pressed(mb_left)){
     if(b==0){ started=true; }
-    else if(b==1){ show_achievements=true; }
+    else if(b==1){ show_achievements=true; ach_scroll_y=0; ach_scroll_target=0; }
     else { game_end(); }
    }
   }
  }
  if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)){
   if(menu_index==0){ started=true; }
-  else if(menu_index==1){ show_achievements=true; }
+  else if(menu_index==1){ show_achievements=true; ach_scroll_y=0; ach_scroll_target=0; }
   else { game_end(); }
  }
  if(menu_notice_timer>0) menu_notice_timer-=1;
@@ -143,7 +173,22 @@ if(gameover){
  if(mouse_check_button_pressed(mb_left)){ global.life=5; global.skip_menu=true; audio_stop_sound(sound_gameover); room_restart(); exit; }
  exit;
 }
-if(won) exit;
+if(won){
+  // Teclado (para testing en PC)
+  if(keyboard_check_pressed(ord("R"))){ global.life=5; global.skip_menu=true; audio_stop_sound(sound_fondo); room_restart(); exit; }
+  if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_space)){ won=false; started=false; global.skip_menu=false; global.life=5; audio_stop_sound(sound_fondo); room_goto(rm_bosque); exit; }
+  // Tactil: detectar toques en botones (celular)
+  for(var _ti=0;_ti<5;_ti++){
+   if(device_mouse_check_button_pressed(_ti,mb_left)){
+    var _mx=device_mouse_x_to_gui(_ti), _my=device_mouse_y_to_gui(_ti);
+    // Botón VOLVER A JUGAR (y: 300-344)
+    if(_mx>=350 && _mx<=610 && _my>=300 && _my<=344){ global.life=5; global.skip_menu=true; audio_stop_sound(sound_fondo); room_restart(); exit; }
+    // Botón MENÚ PRINCIPAL (y: 360-404)
+    if(_mx>=350 && _mx<=610 && _my>=360 && _my<=404){ won=false; started=false; global.skip_menu=false; global.life=5; audio_stop_sound(sound_fondo); room_goto(rm_bosque); exit; }
+   }
+  }
+  exit;
+}
 // Interaccion con gato (E)
 with(obj_cat){
  if(point_distance(other.px,other.py-20,x,y)<60 && keyboard_check_pressed(ord("E"))){
@@ -205,6 +250,17 @@ if(chat_display_timer>0) chat_display_timer-=1; else chat_display="";
 if(player_dialogue_timer>0) player_dialogue_timer-=1; else player_dialogue="";
 if(cat_say_timer>0) cat_say_timer-=1; else cat_say="";
 if(sound_start_timer>0){ sound_start_timer-=1; if(sound_start_timer<=0) audio_stop_sound(sound_start); }
+// Animación popup de logro
+if(achievement_popup_timer>0){
+ ach_popup_y = lerp(ach_popup_y, 80, 0.15);
+ ach_popup_alpha = lerp(ach_popup_alpha, 1, 0.15);
+ ach_popup_scale = lerp(ach_popup_scale, 1, 0.15);
+} else if(achievement_popup != ""){
+ ach_popup_y = lerp(ach_popup_y, -200, 0.15);
+ ach_popup_alpha = lerp(ach_popup_alpha, 0, 0.15);
+ ach_popup_scale = lerp(ach_popup_scale, 0.5, 0.15);
+ if(ach_popup_alpha <= 0.05) achievement_popup = "";
+}
 invul=max(0,invul-1); attack=max(0,attack-1);
 if(attack<=0) swing_hit=false;
 // Controles tactiles
@@ -254,7 +310,7 @@ if(!was_grounded && grounded){
 if(py>room_height+64){ life=0; death_timer=120; vx=0; vy=0; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gameover")!=-1) audio_play_sound(sound_gameover,1,false); }
 for(var i=0;i<array_length(coins);i++){
  var c=coins[i];
- if(!c.taken && point_distance(px,py-20,c.cx,c.cy)<27){c.taken=true;collected++; global.collected=collected; var _ck=room_get_name(room)+"_"+string(c.cx)+"_"+string(c.cy); var _f=false; for(var _c=0;_c<array_length(global.collected_coins);_c++){if(global.collected_coins[_c]==_ck){_f=true;break;}} if(!_f) array_push(global.collected_coins,_ck); if(global.collected>=20) unlock_ach("collector","Coleccionista"); if(asset_get_index("sound_coin")!=-1) audio_play_sound(sound_coin,1,false);}
+ if(!c.taken && point_distance(px,py-20,c.cx,c.cy)<27){c.taken=true;collected++; global.collected=collected; var _ck=room_get_name(room)+"_"+string(c.cx)+"_"+string(c.cy); var _f=false; for(var _c=0;_c<array_length(global.collected_coins);_c++){if(global.collected_coins[_c]==_ck){_f=true;break;}} if(!_f) array_push(global.collected_coins,_ck); if(global.coins_total > 0 && array_length(global.collected_coins) >= global.coins_total) unlock_ach("collector","Coleccionista"); if(asset_get_index("sound_coin")!=-1) audio_play_sound(sound_coin,1,false);}
 // Trampas: quitan vida al pisarlas (todo el sprite)
 var _sw=sprite_get_width(spr_trampas), _sh=sprite_get_height(spr_trampas);
 for(var t=0;t<array_length(traps);t++){
@@ -288,6 +344,33 @@ for(var b=0;b<array_length(bosses);b++){
  if(attack>0 && !swing_hit && bs.invul<=0 && abs(px-bs.bx)<150 && abs(py-bs.by)<90){ bs.hp-=1; bs.invul=25; swing_hit=true; if(bs.hp<=0) bs.alive=false; }
  if(abs(px-bs.bx)<30 && abs(py-bs.by)<40){ hurt(); }
 }
+// Boss 2: gravedad, persecucion, ataque y daño (para rm_bosque_2)
+for(var b2=0;b2<array_length(bosses2);b2++){
+ var bs2=bosses2[b2]; if(!bs2.alive) continue;
+ if(!variable_struct_exists(bs2,"vy")) bs2.vy=0;
+ bs2.vy = min(12, bs2.vy + 0.48);
+ bs2.by += bs2.vy;
+ for(var p=0;p<array_length(platforms);p++){
+  var pl=platforms[p];
+  if(bs2.vy>=0 && bs2.by>=pl[1] && bs2.by<=pl[1]+8 && bs2.bx+20>pl[0] && bs2.bx-20<pl[0]+pl[2]){ bs2.by=pl[1]; bs2.vy=0; }
+ }
+ if(bs2.by>room_height+64){ bs2.alive=false; continue; }
+ var _bd2=point_distance(px,py-20,bs2.bx,bs2.by);
+ if(_bd2<140 && _bd2>90){
+  if(px>bs2.bx) bs2.dir=1; else bs2.dir=-1;
+  bs2.bx += bs2.dir*0.5;
+ } else if(_bd2>=140){
+  if(bs2.bx>bs2.ox) bs2.dir=-1; else bs2.dir=1;
+  bs2.bx += bs2.dir*0.5;
+  if(abs(bs2.bx-bs2.ox)<2){ bs2.bx=bs2.ox; }
+ }
+ if(bs2.invul>0) bs2.invul-=1;
+ if(bs2.attack>0){ bs2.attack-=1; if(bs2.attack<=0) bs2.attack_cd=120; }
+ if(bs2.attack_cd>0) bs2.attack_cd-=1;
+ if(_bd2<140 && bs2.attack<=0 && bs2.attack_cd<=0) bs2.attack=200;
+ if(attack>0 && !swing_hit && bs2.invul<=0 && abs(px-bs2.bx)<220 && abs(py-bs2.by)<130){ bs2.hp-=1; bs2.invul=30; swing_hit=true; if(bs2.hp<=0){ bs2.alive=false; global.enemies_defeated+=1; unlock_ach("boss2_slayer","Mataboss 2"); boss2_key_dropped=true; boss2_key_x=bs2.bx; boss2_key_y=bs2.by; instance_create_layer(bs2.bx, bs2.by, "Control_del_juego", obj_llave); } }
+ if(abs(px-bs2.bx)<50 && abs(py-bs2.by)<65){ hurt(); }
+}
 // Actualizar particulas
 for(var p=array_length(particles)-1;p>=0;p--){
  var pt=particles[p];
@@ -296,6 +379,13 @@ for(var p=array_length(particles)-1;p>=0;p--){
 }
 }
 if(has_key_marker && !has_key && point_distance(px,py-22,key_x,key_y)<32)has_key=true;
+// Recoger llave del Boss 2
+if(boss2_key_dropped && !global.boss2_key_collected && point_distance(px,py-22,boss2_key_x,boss2_key_y)<32){
+ has_key=true; global.boss2_key_collected=true; boss2_key_dropped=false;
+ if(asset_get_index("sound_coin")!=-1) audio_play_sound(sound_coin,1,false);
+ chest_msg="¡Llave obtenida! Ve al cofre."; chest_msg_timer=120;
+ unlock_ach("secret_finder","Cazador de Secretos");
+}
 if(has_flag_marker && !checkpoint && abs(px-flag_x)<40 && abs(py-flag_y)<48){checkpoint=true;spawn_x=flag_x;spawn_y=flag_y; global.checkpoints[? room_get_name(room)] = [flag_x, flag_y];}
 for(var i=0;i<array_length(enemies);i++){
  var e=enemies[i];if(!e.alive && e.dying<=0)continue;
@@ -311,20 +401,22 @@ for(var i=0;i<array_length(enemies);i++){
   if(e.ex<e.left || e.ex>e.right)e.dir=-e.dir;
   if(point_distance(px,py-20,e.ex,e.ey)<55 && e.attack<=0 && e.attack_cd<=0){ e.attack=25; e.attack_cd=40; }
  }
- if(attack>0 && !swing_hit && abs(px-e.ex)<64 && abs(py-e.ey)<48 && (e.ex-px)*facing>-12){ e.hp-=1; swing_hit=true; if(e.hp<=0){ e.dying=18; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); } }
+ if(attack>0 && !swing_hit && abs(px-e.ex)<64 && abs(py-e.ey)<48 && (e.ex-px)*facing>-12){ e.hp-=1; swing_hit=true; if(e.hp<=0){ e.dying=18; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); if(global.enemies_defeated>=50) unlock_ach("juggernaut","Tanque Humano"); } }
  if(abs(px-e.ex)<24 && abs(py-e.ey)<27){
-  if(vy>0 && previous_y<e.ey-15 && invul<=0){e.dying=18;vy=-8; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); } else { if(e.attack>15) hurt(); }
+  if(vy>0 && previous_y<e.ey-15 && invul<=0){e.dying=18;vy=-8; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); if(global.enemies_defeated>=50) unlock_ach("juggernaut","Tanque Humano"); } else { if(e.attack>15) hurt(); }
  }
  // Daño por ataque a distancia corta
  if(e.attack>15 && abs(px-e.ex)<40 && abs(py-e.ey)<30) hurt();
 }
-if(has_chest_marker && has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20 && keyboard_check_pressed(ord("E"))){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); }
+if(has_chest_marker && has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20 && keyboard_check_pressed(ord("E"))){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); if(current_time - global.game_start_time < 300000) unlock_ach("speed_run","Velocista"); }
+else if(has_chest_marker && !has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20 && keyboard_check_pressed(ord("E"))){ chest_msg="¡Necesitas la llave del jefe!"; chest_msg_timer=120; }
+if(chest_msg_timer>0) chest_msg_timer-=1; else chest_msg="";
 // Transicion automatica al llegar al borde derecho
 if(fading=="none" && room==rm_bosque && px>=room_width-40){ global.next_room=rm_bosque_1; fading="out"; fade_alpha=0; }
 if(fading=="none" && room==rm_bosque_1 && px>=room_width-40){ global.next_room=rm_bosque_2; fading="out"; fade_alpha=0; }
 // Volver al room anterior al llegar al borde izquierdo
 if(fading=="none" && room==rm_bosque_1 && px<=40){ global.next_room=rm_bosque; fading="out"; fade_alpha=0; }
 if(fading=="none" && room==rm_bosque_2 && px<=40){ global.next_room=rm_bosque_1; fading="out"; fade_alpha=0; }
-// Victoria al llegar al final del ultimo nivel
-if(!won && room==rm_bosque_2 && px>=room_width-40){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); }
+// Victoria al llegar al final del ultimo nivel (solo si tienes la llave del Boss 2)
+if(!won && room==rm_bosque_2 && px>=room_width-40 && has_key){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); if(current_time - global.game_start_time < 300000) unlock_ach("speed_run","Velocista"); }
 camera_set_view_pos(cam,clamp(lerp(camera_get_view_x(cam),px-420,.09),0,max(0,room_width-960)),0);

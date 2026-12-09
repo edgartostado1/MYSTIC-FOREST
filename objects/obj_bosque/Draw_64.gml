@@ -43,9 +43,29 @@ if(!started || paused || won || gameover){
   draw_set_color(make_color_rgb(173,197,132));draw_rectangle(8,8,952,532,true);
  }
  draw_set_halign(fa_center);draw_set_color(make_color_rgb(225,223,172));
- draw_text_transformed(480,182,gameover?"GAME OVER":(won?"EL BOSQUE HA DESPERTADO":(paused?"PAUSA":"MYSTIC FOREST")),1.6,1.6,0);
+ draw_text_transformed(480,182,gameover?"GAME OVER":(won?"¡EL BOSQUE MÁGICO ESTÁ SALVO!":(paused?"PAUSA":"MYSTIC FOREST")),1.6,1.6,0);
  draw_set_color(c_white);
- if(won){draw_text(480,240,"Has conquistado el bosque y completado la aventura.");draw_text(480,269,"Monedas recogidas: "+string(collected));draw_text(480,340,"R  -  VOLVER A JUGAR");}
+ if(won){
+   draw_set_halign(fa_center);
+   draw_set_color(make_color_rgb(225,223,172));
+   draw_text_transformed(480,220,"Has conquistado el bosque y completado la aventura.",1.2,1.2,0);
+   draw_set_color(c_white);
+   draw_text(480,260,"Monedas recogidas: "+string(collected)+" / "+string(global.coins_total));
+   
+   // Botón VOLVER A JUGAR
+   var _by=300;
+   draw_set_color(make_color_rgb(173,197,132)); draw_rectangle(350,_by,610,_by+44,false);
+   draw_set_color(make_color_rgb(6,15,23)); draw_text(480,_by+12,"VOLVER A JUGAR (R)");
+   
+   // Botón MENÚ PRINCIPAL
+   var _by2=360;
+   draw_set_color(make_color_rgb(173,197,132)); draw_rectangle(350,_by2,610,_by2+44,false);
+   draw_set_color(make_color_rgb(6,15,23)); draw_text(480,_by2+12,"MENÚ PRINCIPAL (ESC)");
+   
+   draw_set_halign(fa_left);
+   draw_set_color(make_color_rgb(173,192,189));
+   draw_text(480,430,"CLIC en un botón o usa el teclado");
+  }
  else if(gameover){
   draw_set_color(make_color_rgb(29,50,56));draw_rectangle(0,0,960,540,false);
   draw_set_color(make_color_rgb(173,197,132));draw_rectangle(8,8,952,532,true);
@@ -115,16 +135,101 @@ if(!started || paused || won || gameover){
   draw_set_halign(fa_center);
   draw_set_color(make_color_rgb(29,50,56)); draw_rectangle(100,80,860,500,false);
   draw_set_color(make_color_rgb(173,197,132)); draw_rectangle(100,80,860,500,true);
-  draw_set_color(make_color_rgb(225,223,172)); draw_text_transformed(480,100,"LOGROS",1.3,1.3,0);
   draw_set_color(c_white);
-  var _achs = [["first_blood","Primera sangre","Derrota a tu primer enemigo"],["hunter","Cazador de goblins","Derrota 10 enemigos"],["collector","Coleccionista","Recoge 20 monedas"],["explorer","Explorador","Llega a la torre"],["survivor","Superviviente","Completa un nivel sin perder vida"],["immortal","Inmortal","Completa el juego sin morir"]];
-  for(var a=0;a<array_length(_achs);a++){
-   var _unlocked = array_contains(global.achievements, _achs[a][0]);
-   draw_set_color(_unlocked?make_color_rgb(231,201,117):make_color_rgb(100,100,100));
-   draw_text(480,150+a*45, (_unlocked?"[X] ":"[ ] ")+_achs[a][1]+" - "+_achs[a][2]);
-  }
-  draw_set_color(make_color_rgb(173,192,189));
-  draw_text(480,470,"ENTER / CLIC / ESC  -  Volver");
+  // Datos de logros con categoría
+var _achs_data = [
+    // [id, nombre, descripcion, categoría, progreso_actual, progreso_max]
+    ["first_blood","Primera sangre","Derrota a tu primer enemigo","Combate", global.enemies_defeated, 1],
+    ["hunter","Cazador de goblins","Derrota 10 enemigos","Combate", global.enemies_defeated, 10],
+    ["collector","Coleccionista","Recoge todas las monedas","Coleccionables", array_length(global.collected_coins), global.coins_total],
+    ["explorer","Explorador","Visita los 3 niveles","Exploración", ds_map_size(global.rooms_visited), 3],
+    ["survivor","Superviviente","Nivel sin perder vida","Habilidad", global.no_damage?1:0, 1],
+    ["immortal","Inmortal","Juego sin morir","Habilidad", global.deaths==0?1:0, 1],
+    ["boss2_slayer","Mataboss 2","Derrota al Boss 2","Combate", array_contains(global.achievements,"boss2_slayer")?1:0, 1],
+    ["juggernaut","Tanque Humano","Derrota 50 enemigos","Combate", global.enemies_defeated, 50],
+    ["world_traveler","Viajero del Mundo","Visita los 3 niveles","Exploración", ds_map_size(global.rooms_visited), 3],
+    ["secret_finder","Cazador de Secretos","Consigue la llave del Boss 2","Exploración", global.boss2_key_collected?1:0, 1],
+    ["speed_run","Velocista","Gana en menos de 5 min","Habilidad", (current_time - global.game_start_time < 300000)?1:0, 1]
+];
+
+// Categorías para agrupar
+var _cats = [
+    ["Combate", make_color_rgb(220,80,80)],
+    ["Exploración", make_color_rgb(80,180,220)],
+    ["Coleccionables", make_color_rgb(231,201,117)],
+    ["Habilidad", make_color_rgb(180,120,220)]
+];
+  var _total_unlocked = array_length(global.achievements);
+   draw_set_halign(fa_center);
+   draw_set_color(make_color_rgb(231,201,117));
+   draw_text_transformed(480,118,"LOGROS  "+string(_total_unlocked)+" / "+string(array_length(_achs_data)),1.3,1.3,0);
+   
+   var _y = 155 + ach_scroll_y;
+   for(var c=0;c<array_length(_cats);c++){
+    var _cat_name = _cats[c][0];
+    var _cat_col = _cats[c][1];
+    
+    // Solo dibujar categoría si está visible en pantalla
+    if(_y + 42 > 140 && _y - 12 < 520){
+     draw_set_color(_cat_col);
+     draw_rectangle(100,_y-12,860,_y+28,false);
+     draw_set_color(make_color_rgb(6,15,23));
+     draw_text(480,_y+8,_cat_name);
+     draw_set_color(c_white);
+    }
+    _y += 42;
+    
+    for(var a=0;a<array_length(_achs_data);a++){
+     if(_achs_data[a][3] != _cat_name) continue;
+     
+     var _unlocked = array_contains(global.achievements, _achs_data[a][0]);
+     var _progreso = clamp(_achs_data[a][4] / max(1,_achs_data[a][5]), 0, 1);
+     
+     // Solo dibujar logro si está visible en pantalla
+     if(_y + 52 > 140 && _y < 520){
+      draw_set_color(_unlocked?make_color_rgb(35,45,55):make_color_rgb(25,30,40));
+      draw_rectangle(120,_y,840,_y+52,_unlocked?false:true);
+      draw_set_color(_cat_col);
+      draw_rectangle(120,_y,840,_y+52,true);
+      
+      draw_set_color(_unlocked?make_color_rgb(231,201,117):make_color_rgb(100,100,100));
+      draw_text(150,_y+16,_unlocked?"★":"☆");
+      
+      draw_set_color(_unlocked?c_white:make_color_rgb(150,150,150));
+      draw_text(260,_y+10,_achs_data[a][1]);
+      
+      draw_set_color(make_color_rgb(173,192,189));
+      draw_text(260,_y+30,_achs_data[a][2]);
+      
+      draw_set_color(make_color_rgb(60,70,80));
+      draw_rectangle(540,_y+36,800,_y+46,false);
+      draw_set_color(_cat_col);
+      draw_rectangle(540,_y+36,540+260*_progreso,_y+46,false);
+      
+      draw_set_color(make_color_rgb(173,192,189));
+      draw_text(810,_y+34,string(floor(_progreso*100))+"%");
+     }
+     _y += 60;
+    }
+    _y += 25;
+   }
+   
+   // Barra de scroll visual
+   var _total_height = array_length(_achs_data) * 60 + array_length(_cats) * 45 + 100;
+   var _visible_height = 360;
+   var _max_scroll = max(0, _total_height - _visible_height);
+   if(_total_height > _visible_height){
+    var _bar_h = clamp(_visible_height / _total_height * 360, 40, 360);
+    var _bar_y = 140 + clamp(-ach_scroll_y / _max_scroll, 0, 1) * (360 - _bar_h);
+    draw_set_color(make_color_rgb(60,70,80));
+    draw_rectangle(870,140,890,500,false);
+    draw_set_color(make_color_rgb(231,201,117));
+    draw_rectangle(870,_bar_y,890,_bar_y+_bar_h,false);
+   }
+   
+   draw_set_halign(fa_left);
+   draw_set_color(make_color_rgb(173,192,189));
+   draw_text(480,545,"ENTER / CLIC / ESC  -  Volver   ▲▼ / Desliza dedo  Scroll");
   draw_set_halign(fa_left);
  }
  else{
@@ -177,12 +282,35 @@ if(chat_input_active){
  draw_set_color(c_white); draw_text(60,485,"> "+chat_text+"_");
  draw_set_color(make_color_rgb(173,192,189)); draw_text(60,500,"ENTER enviar   ESC cancelar");
 }
-// Notificacion de logro
-if(achievement_popup_timer>0){
- achievement_popup_timer-=1;
- draw_set_halign(fa_center); draw_set_alpha(.9); draw_set_color(make_color_rgb(6,15,23)); draw_rectangle(200,80,760,130,false); draw_set_alpha(1);
- draw_set_color(make_color_rgb(231,201,117)); draw_rectangle(200,80,760,130,true);
- draw_set_color(make_color_rgb(225,223,172)); draw_text(480,95,achievement_popup);
+// Notificacion de logro animada
+if(achievement_popup_timer>0){ achievement_popup_timer-=1; }
+if(achievement_popup_timer>0 || achievement_popup != ""){
+ draw_set_halign(fa_center);
+ draw_set_alpha(ach_popup_alpha);
+ draw_set_color(make_color_rgb(6,15,23));
+ draw_rectangle(220,ach_popup_y-25,740,ach_popup_y+75,false);
+ draw_set_alpha(ach_popup_alpha*0.8);
+ draw_set_color(make_color_rgb(231,201,117));
+ draw_rectangle(220,ach_popup_y-25,740,ach_popup_y+75,true);
+ draw_set_alpha(ach_popup_alpha);
+ draw_set_color(c_white);
+ draw_rectangle(222,ach_popup_y-23,738,ach_popup_y+73,false);
+ 
+ // Estrella dorada
+ draw_set_color(make_color_rgb(255,215,0));
+ draw_circle(250,ach_popup_y+25,14,false);
+ draw_line(242,ach_popup_y+17,258,ach_popup_y+17);
+ draw_line(250,ach_popup_y+9,250,ach_popup_y+33);
+ 
+ // Título
+ draw_set_color(make_color_rgb(255,215,0));
+ draw_text(480,ach_popup_y+8,"¡LOGRO DESBLOQUEADO!");
+ 
+ // Nombre del logro
+ draw_set_color(c_white);
+ draw_text(480,ach_popup_y+42,achievement_popup);
+ 
+ draw_set_alpha(1);
  draw_set_halign(fa_left);
 }
 // Boton de pausa - circulo (siempre visible para testing)
