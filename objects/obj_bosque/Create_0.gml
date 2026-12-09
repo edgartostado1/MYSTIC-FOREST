@@ -15,10 +15,10 @@ if(!variable_global_exists("life")) global.life=5;
 life=global.life;
 if(!variable_global_exists("collected")) global.collected=0;
 collected=global.collected;
-won=false; started=false; paused=false; checkpoint=false; spawn_x=90; gameover=false; death_timer=0; menu_index=0; menu_notice=""; menu_notice_timer=0; pause_index=0; show_controls=false; show_volume=false; show_achievements=false; music_volume=1; fade_alpha=1; fading="in";
+won=false; started=false; paused=false; checkpoint=false; spawn_x=90; gameover=false; death_timer=0; menu_index=0; menu_notice=""; menu_notice_timer=0; pause_index=0; show_controls=false; show_volume=false; show_achievements=false; music_volume=1; sfx_volume=1; vol_drag_target=-1; fade_alpha=1; fading="in";
 if(!variable_global_exists("game_loaded")){ global.game_loaded=false; }
-loading = !global.game_loaded;
-if(loading){ loading_timer=180; global.game_loaded=true; } else { loading_timer=0; }
+loading = false;
+loading_timer = 0;
 intro_active=false; intro_timer=0; intro_index=0; intro_elapsed=0; sound_start_timer=0;
 dialogue_active=false; dialogue_index=0; dialogue_lines=[]; dialogue_npc_x=0; dialogue_npc_y=0;
 player_dialogue=""; player_dialogue_timer=0;
@@ -27,11 +27,12 @@ chat_input_active=false; chat_text=""; chat_display=""; chat_display_timer=0; la
 intro_lines=["En un bosque olvidado por el tiempo...","El valle oculta un secreto ancestral.","Tu mision: cruzar el bosque y llegar al final."];
 if(room != rm_bosque) started=true;
 // Nombre del nivel
-if(room==rm_bosque) level_name="VALLE ESMERALDA"; else level_name="TORRE OLVIDADA";
+if(room==rm_bosque) level_name="VALLE ESMERALDA"; else if(room==rm_bosque_1) level_name="TORRE OLVIDADA"; else level_name="EL BOSQUE ETERNO";
 if(variable_global_exists("skip_menu") && global.skip_menu){ started=true; global.skip_menu=false; }
 if(!variable_global_exists("dead_list")) global.dead_list = [];
 if(!variable_global_exists("collected_coins")) global.collected_coins = [];
 if(!variable_global_exists("spawn_side")) global.spawn_side = "";
+if(!variable_global_exists("next_room")) global.next_room = rm_bosque_1;
 if(!variable_global_exists("checkpoints")) global.checkpoints = ds_map_create();
 if(!variable_global_exists("achievements")) global.achievements = [];
 if(!variable_global_exists("enemies_defeated")) global.enemies_defeated = 0;
@@ -43,7 +44,25 @@ unlock_ach = function(_id, _name){
 };
 // Sprites de enemigo por room (cambia los nombres si creas sprites nuevos)
 if(room==rm_bosque){ enemy_spr=spr_slime; enemy_attack_spr=spr_enemy_attack; enemy_dead_spr=spr_dead_enemy; enemy_scale=1.5; enemy_idle_spr=spr_slime; enemy_behavior="patrol"; particle_col=make_color_rgb(180,200,160); }
-else { enemy_spr=spr_enemy2; enemy_attack_spr=spr_attack2; enemy_dead_spr=spr_deade2; enemy_scale=1.0; enemy_idle_spr=spr_idle2; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
+else if(room==rm_bosque_1){ enemy_spr=spr_enemy2; enemy_attack_spr=spr_attack2; enemy_dead_spr=spr_deade2; enemy_scale=1.0; enemy_idle_spr=spr_idle2; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
+else if(room==rm_bosque_2){ enemy_spr=spr_idle4; enemy_attack_spr=spr_attack4; enemy_dead_spr=spr_dead4; enemy_scale=1.0; enemy_idle_spr=spr_idle4; enemy_run_spr=spr_run4; enemy_behavior="patrol"; particle_col=make_color_rgb(120,180,255); }
+// Fondo de room 3 (bosque 2 / cuesta del crepúsculo)
+if(room==rm_bosque_2){
+    if(asset_get_index("spr_cielo_room3")!=-1){
+        var _layer = layer_get_id("Background");
+        if(!variable_instance_exists(_layer, "background_id") || layer_get_id("Background")==-1){
+            _layer = layer_create(1000000, "Background");
+        }
+        var _els = layer_get_all_elements(_layer);
+        for(var _i=0; _i<array_length(_els); _i++){
+            if(layer_get_element_type(_els[_i]) == layerelementtype_background){
+                layer_background_destroy(_els[_i]);
+            }
+        }
+        var _bg = layer_background_create(_layer, spr_cielo_room3);
+        layer_background_stretch(_bg, true);
+    }
+}
 coyote=0; jump_buffer=0;
 // El room es la fuente de posiciones y dimensiones. Se lee en Room Start.
 platforms=[]; coins=[]; enemies=[]; traps=[]; particles=[]; npcs=[];

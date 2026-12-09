@@ -17,10 +17,33 @@ for(var i=0;i<array_length(enemies);i++){
  var e=enemies[i];if(!e.alive && e.dying<=0)continue;
  if(e.dying>0){ draw_sprite_ext(enemy_dead_spr,floor((18-e.dying)/3),e.ex,e.ey,e.dir*enemy_scale,enemy_scale,0,c_white,1); continue; }
  var espr=enemy_spr;
- if(e.attack>0) espr=enemy_attack_spr;
- else if(enemy_behavior=="chase" && point_distance(px,py-20,e.ex,e.ey)>=220) espr=enemy_idle_spr;
  var _eframe = (e.attack>0) ? clamp(floor((25-e.attack)/2),0,sprite_get_number(espr)-1) : floor(ticks/8);
+ if(room==rm_bosque_2){
+  if(e.attack>0 && asset_get_index(enemy_attack_spr)!=-1) espr=enemy_attack_spr;
+  else if(abs(e.ex-e.ox)>2 && asset_get_index(enemy_run_spr)!=-1) espr=enemy_run_spr;
+  else espr=enemy_idle_spr;
+  draw_sprite_ext(espr,_eframe,e.ex,e.ey,-e.dir*enemy_scale,enemy_scale,0,c_white,1);
+  continue;
+ } else {
+  if(e.attack>0) espr=enemy_attack_spr;
+  else if(enemy_behavior=="chase" && point_distance(px,py-20,e.ex,e.ey)>=220) espr=enemy_idle_spr;
+ }
  draw_sprite_ext(espr,_eframe,e.ex,e.ey,e.dir*enemy_scale,enemy_scale,0,c_white,1);
+}
+// Boss
+for(var b=0;b<array_length(bosses);b++){
+ var bs=bosses[b]; if(!bs.alive) continue;
+ var _bd=point_distance(px,py-20,bs.bx,bs.by);
+ var _moving = (abs(bs.bx-bs.ox)>2) || (_bd<120 && _bd>80);
+ var _bspr = spr_idle3;
+ if(bs.attack>0 && asset_get_index("spr_attack3")!=-1) _bspr = spr_attack3;
+ else if(_moving && asset_get_index("spr_run3")!=-1) _bspr = spr_run3;
+ var _bframe = (bs.attack>0) ? clamp(floor((104-bs.attack)/6),0,sprite_get_number(_bspr)-1) : floor(ticks/8);
+ draw_sprite_ext(_bspr, _bframe, bs.bx, bs.by-40, bs.dir, 1, 0, c_white, 1);
+ // Barra de vida
+ draw_set_color(make_color_rgb(60,20,20)); draw_rectangle(bs.bx-40, bs.by-120, bs.bx+40, bs.by-110, false);
+ draw_set_color(make_color_rgb(220,60,60)); draw_rectangle(bs.bx-40, bs.by-120, bs.bx-40+80*(bs.hp/bs.maxhp), bs.by-110, false);
+ draw_set_color(c_white);
 }
 // Particulas
 for(var p=0;p<array_length(particles);p++){
