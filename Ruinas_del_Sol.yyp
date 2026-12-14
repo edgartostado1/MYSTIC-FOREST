@@ -115,6 +115,7 @@
     {"id":{"name":"spr_trampas","path":"sprites/spr_trampas/spr_trampas.yy",},},
     {"id":{"name":"spr_volno","path":"sprites/spr_volno/spr_volno.yy",},},
     {"id":{"name":"spr_volsi","path":"sprites/spr_volsi/spr_volsi.yy",},},
+    {"id":{"name":"spr_medallon_mago","path":"sprites/spr_medallon_mago/spr_medallon_mago.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
