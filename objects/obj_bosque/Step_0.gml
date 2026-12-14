@@ -51,16 +51,16 @@ if(show_achievements){
  for(var _ti=0;_ti<5;_ti++){
   if(device_mouse_check_button_pressed(_ti,mb_left)){
    var _tx=device_mouse_x_to_gui(_ti), _ty=device_mouse_y_to_gui(_ti);
-   // Botón volver: x: 350-610, y: 530-570
-   if(_tx>=350 && _tx<=610 && _ty>=530 && _ty<=570){
+   // Botón VOLVER: x: 200-420, y: 480-520
+   if(_tx>=200 && _tx<=760 && _ty>=480 && _ty<=520){
     show_achievements=false;
     ach_touch_active=false;
     ach_scroll_y=0;
     ach_scroll_target=0;
     exit;
    }
-   // Scroll táctil: solo si toca en el área de logros (no en el botón volver)
-   if(_tx>=100 && _tx<=860 && _ty>=140 && _ty<=520){
+   // Botón REGRESAR AL MENÚ: x: 540-760, y: 520-560 (va al menú principal / jugar)
+   if(_tx>=100 && _tx<=860 && _ty>=140 && _ty<=470){
     ach_touch_active=true;
     ach_touch_start_y=_ty;
     ach_touch_start_scroll=ach_scroll_y;
@@ -420,9 +420,9 @@ for(var i=0;i<array_length(enemies);i++){
   if(e.ex<e.left || e.ex>e.right)e.dir=-e.dir;
   if(point_distance(px,py-20,e.ex,e.ey)<55 && e.attack<=0 && e.attack_cd<=0){ e.attack=25; e.attack_cd=40; }
  }
- if(attack>0 && !swing_hit && abs(px-e.ex)<64 && abs(py-e.ey)<48 && (e.ex-px)*facing>-12){ e.hp-=1; swing_hit=true; if(e.hp<=0){ e.dying=18; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); if(global.enemies_defeated>=50) unlock_ach("juggernaut","Tanque Humano"); } }
+ if(attack>0 && !swing_hit && abs(px-e.ex)<64 && abs(py-e.ey)<48 && (e.ex-px)*facing>-12){ e.hp-=1; swing_hit=true; if(e.hp<=0){ e.dying=18; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); if(global.enemies_defeated>=50) unlock_ach("juggernaut","Tanque Humano"); if(asset_get_index("sound_enemy_hurt")!=-1) audio_play_sound(sound_enemy_hurt,1,false); } }
  if(abs(px-e.ex)<24 && abs(py-e.ey)<27){
-  if(vy>0 && previous_y<e.ey-15 && invul<=0){e.dying=18;vy=-8; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); if(global.enemies_defeated>=50) unlock_ach("juggernaut","Tanque Humano"); } else { if(e.attack>15) hurt(); }
+  if(vy>0 && previous_y<e.ey-15 && invul<=0){e.dying=18;vy=-8; var _k=room_get_name(room)+"_"+string(e.sx)+"_"+string(e.sy); var _f=false; for(var _d=0;_d<array_length(global.dead_list);_d++){if(global.dead_list[_d]==_k){_f=true;break;}} if(!_f) array_push(global.dead_list,_k); global.enemies_defeated+=1; unlock_ach("first_blood","Primera sangre"); if(global.enemies_defeated>=10) unlock_ach("hunter","Cazador de goblins"); if(global.enemies_defeated>=50) unlock_ach("juggernaut","Tanque Humano"); if(asset_get_index("sound_enemy_hurt")!=-1) audio_play_sound(sound_enemy_hurt,1,false); } else { if(e.attack>15) hurt(); }
  }
  // Daño por ataque a distancia corta
  if(e.attack>15 && abs(px-e.ex)<40 && abs(py-e.ey)<30) hurt();
