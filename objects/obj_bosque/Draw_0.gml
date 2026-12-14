@@ -14,6 +14,15 @@ if(has_key_marker && !has_key)draw_sprite_ext(spr_key,floor(ticks/7),key_x,key_y
 if(boss2_key_dropped && !global.boss2_key_collected)draw_sprite_ext(spr_key,floor(ticks/7),boss2_key_x,boss2_key_y+sin(ticks*.05)*4,2,2,0,c_white,1);
 if(has_flag_marker)draw_sprite(spr_flag,checkpoint?floor(ticks/8):0,flag_x,flag_y);
 if(has_chest_marker)draw_sprite(spr_chest,won?7:0,chest_x,chest_y);
+// Indicador tactil para abrir cofre (celular)
+if(has_chest_marker && has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20){
+ draw_set_halign(fa_center);
+ draw_set_color(make_color_rgb(231,201,117));
+ draw_text(chest_x,chest_y-50,"TOCA EL COFRE PARA ABRIR");
+ draw_set_color(c_white);
+ draw_text(chest_x,chest_y-32,"(Toca en el cofre)");
+ draw_set_halign(fa_left);
+}
 for(var i=0;i<array_length(enemies);i++){
  var e=enemies[i];if(!e.alive && e.dying<=0)continue;
  if(e.dying>0){ draw_sprite_ext(enemy_dead_spr,floor((18-e.dying)/3),e.ex,e.ey,e.dir*enemy_scale,enemy_scale,0,c_white,1); continue; }

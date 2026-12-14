@@ -45,6 +45,7 @@ if(!variable_global_exists("rooms_visited")) global.rooms_visited = ds_map_creat
 if(!variable_global_exists("game_start_time")) global.game_start_time = current_time;
 
 if(!variable_global_exists("boss2_key_collected")) global.boss2_key_collected = false;
+if(!variable_global_exists("boss2_defeated")) global.boss2_defeated = false;
 achievement_popup = ""; achievement_popup_timer = 0;
 ach_popup_y = -200; ach_popup_alpha = 0; ach_popup_scale = 0.5;
 ach_scroll_y = 0; ach_scroll_target = 0; ach_scroll_speed = 12;

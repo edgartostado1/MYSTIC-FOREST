@@ -39,17 +39,27 @@ if(intro_active){
  exit;
 }
 if(show_achievements){
- if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || mouse_check_button_pressed(mb_left)){ show_achievements=false; }
- // Scroll con teclado
- if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))){ ach_scroll_target -= 100; }
- if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))){ ach_scroll_target += 100; }
- // Scroll con rueda del mouse
- if(mouse_wheel_up){ ach_scroll_target -= 40; }
- if(mouse_wheel_down){ ach_scroll_target += 40; }
- // Scroll táctil (deslizar con el dedo en celular)
+ // Cerrar con teclado
+ if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)){
+  show_achievements=false;
+  ach_touch_active=false;
+  ach_scroll_y=0;
+  ach_scroll_target=0;
+  exit;
+ }
+ // Botón táctil VOLVER (abajo de la pantalla)
  for(var _ti=0;_ti<5;_ti++){
   if(device_mouse_check_button_pressed(_ti,mb_left)){
    var _tx=device_mouse_x_to_gui(_ti), _ty=device_mouse_y_to_gui(_ti);
+   // Botón volver: x: 350-610, y: 530-570
+   if(_tx>=350 && _tx<=610 && _ty>=530 && _ty<=570){
+    show_achievements=false;
+    ach_touch_active=false;
+    ach_scroll_y=0;
+    ach_scroll_target=0;
+    exit;
+   }
+   // Scroll táctil: solo si toca en el área de logros (no en el botón volver)
    if(_tx>=100 && _tx<=860 && _ty>=140 && _ty<=520){
     ach_touch_active=true;
     ach_touch_start_y=_ty;
@@ -65,8 +75,14 @@ if(show_achievements){
    ach_touch_active=false;
   }
  }
- // Limitar scroll máximo
- var _max_scroll = 400;
+ // Scroll con teclado
+ if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))){ ach_scroll_target -= 100; }
+ if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))){ ach_scroll_target += 100; }
+ // Scroll con rueda del mouse
+ if(mouse_wheel_up){ ach_scroll_target -= 40; }
+ if(mouse_wheel_down){ ach_scroll_target += 40; }
+ // Limitar scroll máximo (ajustado para ver todos los 11 logros en 4 categorías)
+ var _max_scroll = 700;
  ach_scroll_target = clamp(ach_scroll_target, -_max_scroll, 0);
  // Suavizar scroll
  ach_scroll_y = lerp(ach_scroll_y, ach_scroll_target, 0.15);
@@ -140,19 +156,22 @@ if(paused){
   if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (_vol_close && mouse_check_button_pressed(mb_left))){ show_volume=false; vol_drag_target=-1; }
   exit;
  }
- // Menu de pausa (4 opciones)
+ // Menu de pausa (4 opciones) - Tactil para celular
  if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) pause_index = (pause_index + 3) mod 4;
  if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) pause_index = (pause_index + 1) mod 4;
- var _pmx = device_mouse_x_to_gui(0), _pmy = device_mouse_y_to_gui(0);
- for(var _pb=0;_pb<4;_pb++){
-  var _pby = 250 + _pb*50;
-  if(_pmx>=350 && _pmx<=610 && _pmy>=_pby && _pmy<=_pby+44){
-   pause_index=_pb;
-   if(mouse_check_button_pressed(mb_left)){
-    if(_pb==0){ paused=false; if(music_id!=-1) audio_resume_sound(music_id); }
-    else if(_pb==1){ show_volume=true; }
-    else if(_pb==2){ show_controls=true; }
-    else { paused=false; global.skip_menu=false; global.life=5; audio_stop_sound(sound_fondo); room_goto(rm_bosque); exit; }
+ // Navegacion tactil
+ for(var _ti=0;_ti<5;_ti++){
+  if(device_mouse_check_button_pressed(_ti,mb_left)){
+   var _tx=device_mouse_x_to_gui(_ti), _ty=device_mouse_y_to_gui(_ti);
+   for(var _pb=0;_pb<4;_pb++){
+    var _pby = 250 + _pb*50;
+    if(_tx>=350 && _tx<=610 && _ty>=_pby && _ty<=_pby+44){
+     pause_index=_pb;
+     if(_pb==0){ paused=false; if(music_id!=-1) audio_resume_sound(music_id); }
+     else if(_pb==1){ show_volume=true; }
+     else if(_pb==2){ show_controls=true; }
+     else { paused=false; global.skip_menu=false; global.life=5; audio_stop_sound(sound_fondo); room_goto(rm_bosque); exit; }
+    }
    }
   }
  }
@@ -368,7 +387,7 @@ for(var b2=0;b2<array_length(bosses2);b2++){
  if(bs2.attack>0){ bs2.attack-=1; if(bs2.attack<=0) bs2.attack_cd=120; }
  if(bs2.attack_cd>0) bs2.attack_cd-=1;
  if(_bd2<140 && bs2.attack<=0 && bs2.attack_cd<=0) bs2.attack=200;
- if(attack>0 && !swing_hit && bs2.invul<=0 && abs(px-bs2.bx)<220 && abs(py-bs2.by)<130){ bs2.hp-=1; bs2.invul=30; swing_hit=true; if(bs2.hp<=0){ bs2.alive=false; global.enemies_defeated+=1; unlock_ach("boss2_slayer","Mataboss 2"); boss2_key_dropped=true; boss2_key_x=bs2.bx; boss2_key_y=bs2.by; instance_create_layer(bs2.bx, bs2.by, "Control_del_juego", obj_llave); } }
+ if(attack>0 && !swing_hit && bs2.invul<=0 && abs(px-bs2.bx)<220 && abs(py-bs2.by)<130){ bs2.hp-=1; bs2.invul=30; swing_hit=true; if(bs2.hp<=0){ bs2.alive=false; global.enemies_defeated+=1; unlock_ach("boss2_slayer","Mataboss 2"); boss2_key_dropped=true; boss2_key_x=bs2.bx; boss2_key_y=bs2.by; instance_create_layer(bs2.bx, bs2.by, "Control_del_juego", obj_llave); global.boss2_defeated = true; } }
  if(abs(px-bs2.bx)<50 && abs(py-bs2.by)<65){ hurt(); }
 }
 // Actualizar particulas
@@ -408,7 +427,19 @@ for(var i=0;i<array_length(enemies);i++){
  // Daño por ataque a distancia corta
  if(e.attack>15 && abs(px-e.ex)<40 && abs(py-e.ey)<30) hurt();
 }
-if(has_chest_marker && has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20 && keyboard_check_pressed(ord("E"))){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); if(current_time - global.game_start_time < 300000) unlock_ach("speed_run","Velocista"); }
+if(has_chest_marker && has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20){
+  if(keyboard_check_pressed(ord("E"))){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); if(current_time - global.game_start_time < 300000) unlock_ach("speed_run","Velocista"); }
+  // Tactil: abrir cofre tocando en el area del cofre (para celular)
+  for(var _ti=0;_ti<5;_ti++){
+   if(device_mouse_check_button_pressed(_ti,mb_left)){
+    var _tx=device_mouse_x_to_gui(_ti), _ty=device_mouse_y_to_gui(_ti);
+    // Convertir posicion del cofre a coordenadas de pantalla (compensar camara)
+    var _cam_x=camera_get_view_x(cam), _cam_y=camera_get_view_y(cam);
+    var _cx_screen=chest_x-_cam_x+480, _cy_screen=chest_y-_cam_y+270;
+    if(point_distance(_tx,_ty,_cx_screen,_cy_screen)<60){ won=true; audio_stop_sound(sound_fondo); if(asset_get_index("sound_gamewin")!=-1) audio_play_sound(sound_gamewin,1,false); if(global.no_damage) unlock_ach("survivor","Superviviente"); if(global.deaths==0) unlock_ach("immortal","Inmortal"); if(current_time - global.game_start_time < 300000) unlock_ach("speed_run","Velocista"); }
+   }
+  }
+}
 else if(has_chest_marker && !has_key && abs(px-chest_x)<52 && abs(py-chest_y)<20 && keyboard_check_pressed(ord("E"))){ chest_msg="¡Necesitas la llave del jefe!"; chest_msg_timer=120; }
 if(chest_msg_timer>0) chest_msg_timer-=1; else chest_msg="";
 // Transicion automatica al llegar al borde derecho

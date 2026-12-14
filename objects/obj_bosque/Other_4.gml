@@ -56,7 +56,9 @@ if(has_chest_marker){chest_x=marker.x;chest_y=marker.y;}
 with(obj_trampa){ array_push(other.traps,{tx:x,ty:y}); }
 with(obj_npc){ array_push(other.npcs,{nx:x,ny:y}); }
 with(obj_boss){ array_push(other.bosses,{bx:x,by:y,hp:10,maxhp:10,dir:1,alive:true,attack:0,invul:0,ox:x,oy:y,attack_cd:0}); }
-with(obj_boss2){ array_push(other.bosses2,{bx:x,by:y,hp:15,maxhp:15,dir:1,alive:true,attack:0,invul:0,ox:x,oy:y,attack_cd:0,vy:0}); }
+if(!global.boss2_defeated){
+ with(obj_boss2){ array_push(other.bosses2,{bx:x,by:y,hp:15,maxhp:15,dir:1,alive:true,attack:0,invul:0,ox:x,oy:y,attack_cd:0,vy:0}); }
+}
 marker=instance_find(obj_checkpoint,0);has_flag_marker=instance_exists(marker);
 if(has_flag_marker){flag_x=marker.x;flag_y=marker.y;}
 camera_set_view_pos(cam,clamp(px-420,0,max(0,room_width-960)),0);

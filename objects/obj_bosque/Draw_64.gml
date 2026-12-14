@@ -232,8 +232,14 @@ var _cats = [
    }
    
    draw_set_halign(fa_left);
+   // Botón VOLVER táctil
+   draw_set_color(make_color_rgb(173,197,132));
+   draw_rectangle(350,530,610,570,false);
+   draw_set_color(make_color_rgb(6,15,23));
+   draw_text(480,542,"VOLVER");
+   draw_set_color(c_white);
    draw_set_color(make_color_rgb(173,192,189));
-   draw_text(480,545,"ENTER / CLIC / ESC  -  Volver   ▲▼ / Desliza dedo  Scroll");
+   draw_text(480,565,"▲▼ / Desliza dedo  Scroll");
   draw_set_halign(fa_left);
  }
  else{
