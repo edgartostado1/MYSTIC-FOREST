@@ -19,9 +19,13 @@ if(loading){
 }
 draw_set_alpha(.88);draw_set_color(make_color_rgb(10,20,30));draw_rectangle(18,16,942,69,false);draw_set_alpha(1);
 
-// Vidas como corazones
+// Medallón del mago en la esquina izquierda arriba (más pequeño aún)
+if(asset_get_index("spr_medallon_mago")!=-1){
+ draw_sprite_ext(spr_medallon_mago,0,15,15,0.08,0.08,0,c_white,1);
+}
+// Vidas como corazones originales (a la derecha del medallón, con separación)
 for(var h=0;h<5;h++){
- var hx=32+h*26, hy=44;
+ var hx=115+h*26, hy=50;
  if(h<life) draw_set_color(make_color_rgb(231,80,110)); else draw_set_color(make_color_rgb(60,40,50));
  draw_circle(hx-5,hy-3,5,false); draw_circle(hx+5,hy-3,5,false);
  draw_triangle(hx-10,hy,hx+10,hy,hx,hy+11,false);
