@@ -2,7 +2,7 @@
 
 Un videojuego de plataformas 2D con arte pixel desarrollado en GameMaker. Explora un bosque mágico, combate enemigos, recoge monedas, supera trampas y derrota al jefe final.
 
-## 📋 Tabla de Contenidos
+##  Tabla de Contenidos
 
 - [Descripción](#descripción)
 - [Controles](#controles)
@@ -16,7 +16,7 @@ Un videojuego de plataformas 2D con arte pixel desarrollado en GameMaker. Explor
 
 ---
 
-## 📖 Descripción
+##  Descripción
 
 Mystic Forest es un videojuego de plataformas 2D donde el jugador explora un bosque mágico, combate enemigos, recoge monedas y supera trampas a través de múltiples niveles. El proyecto incluye sistema de combate, checkpoints, transiciones entre escenarios, música, efectos de sonido y una interfaz completa con menú principal.
 
@@ -24,9 +24,9 @@ Mystic Forest es un videojuego de plataformas 2D donde el jugador explora un bos
 
 ---
 
-## 🕹️ Controles
+##  Controles
 
-### 📱 Controles Táctiles (Celular/Android)
+###  Controles Táctiles (Celular/Android)
 
 | Acción | Ubicación en Pantalla |
 |--------|----------------------|
@@ -36,7 +36,7 @@ Mystic Forest es un videojuego de plataformas 2D donde el jugador explora un bos
 | Atacar | Botón circular "ATACAR" (medio derecho) |
 | Pausa | Botón "II" (esquina superior derecha) |
 
-### ⌨️ Controles de Teclado (PC/Testing)
+###  Controles de Teclado (PC/Testing)
 
 | Tecla | Acción |
 |-------|--------|
@@ -48,7 +48,7 @@ Mystic Forest es un videojuego de plataformas 2D donde el jugador explora un bos
 
 ---
 
-## 🎯 Mecánicas de Juego
+##  Mecánicas de Juego
 
 ### Sistema de Combate
 - El jugador puede atacar presionando **F** o tocando el botón "ATACAR"
@@ -73,7 +73,7 @@ Mystic Forest es un videojuego de plataformas 2D donde el jugador explora un bos
 
 ---
 
-## 🏆 Logros (11 en total)
+##  Logros (11 en total)
 
 | Logro | Descripción | Cómo desbloquear |
 |-------|-------------|------------------|
@@ -93,7 +93,7 @@ Los logros se muestran organizados por categorías: Combate, Exploración, Colec
 
 ---
 
-## 🗺️ Niveles
+##  Niveles
 
 | Nivel | Habitación | Nombre | Descripción |
 |-------|-----------|--------|-------------|
@@ -103,7 +103,7 @@ Los logros se muestran organizados por categorías: Combate, Exploración, Colec
 
 ---
 
-## 💻 Requisitos del Sistema
+##  Requisitos del Sistema
 
 ### Para Android (Celular)
 - Sistema operativo: Android 5.0 o superior
@@ -120,7 +120,7 @@ Los logros se muestran organizados por categorías: Combate, Exploración, Colec
 
 ---
 
-## 🚀 Instalación
+##  Instalación
 
 ### Versión Android (APK)
 1. Descarga el archivo `Mystic_Forest.apk`
@@ -135,7 +135,7 @@ Los logros se muestran organizados por categorías: Combate, Exploración, Colec
 
 ---
 
-## 👥 Equipo de Desarrollo
+##  Equipo de Desarrollo
 
 | Integrante | Rol | Responsabilidades |
 |------------|-----|-------------------|
@@ -147,7 +147,7 @@ Los logros se muestran organizados por categorías: Combate, Exploración, Colec
 
 ---
 
-## 🎵 Créditos
+##  Créditos
 
 - **Motor:** GameMaker 2026.1.1.34
 - **Arte:** Pixel art creado por el equipo
@@ -156,7 +156,7 @@ Los logros se muestran organizados por categorías: Combate, Exploración, Colec
 
 ---
 
-## 📞 Contacto
+##  Contacto
 
 Para reportar problemas o sugerencias, contacta al líder del proyecto: Edgar Tostado
 
